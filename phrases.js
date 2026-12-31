@@ -310,11 +310,14 @@ const PHRASES = [
 ];
 
 
-// Day logic shared by the phone page and the notification, so they always agree.
+// Day logic shared by the phone page and the notifications, so they always agree.
 // Teaching phrases are everything except "News talk" (those pair with the day's headline).
-// Uses the India date. One new phrase a day; every 7th day reviews a phrase from the past week.
+// Four messages a day, at 8 AM, 2 PM, 8 PM and 2 AM India time. Each message has a new phrase.
+// On every 7th day, the 8 AM message is a review of a phrase from the past week.
 const TEACH = PHRASES.filter(p => p.cat !== "News talk");
 const TALK = PHRASES.filter(p => p.cat === "News talk");
+const SLOT_HOURS = [2, 8, 14, 20]; // India-time hours of the four messages
+const SLOTS = SLOT_HOURS.length;
 
 function todayDayNumber() {
   const ymd = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -322,18 +325,34 @@ function todayDayNumber() {
   return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
 }
 
-// Returns what a given day shows: { phrase, review }.
-function pickForDay(day) {
-  const N = TEACH.length;
-  const reviewDaysBefore = Math.floor((day + 6) / 7); // 7th days strictly before this day
-  if (day % 7 === 0) {
-    // Review day: rotate through the new phrases from the previous six days.
-    const nextNew = day - reviewDaysBefore;
-    const k = (day / 7) % 6;
-    const i = (((nextNew - 1 - k) % N) + N) % N;
-    return { phrase: TEACH[i], review: true };
-  }
-  return { phrase: TEACH[(day - reviewDaysBefore) % N], review: false };
+function istHour() {
+  const h = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hourCycle: "h23" }).format(new Date());
+  return Number(h) % 24;
 }
 
-if (typeof module !== "undefined") module.exports = { PHRASES, TEACH, TALK, pickForDay, todayDayNumber };
+// The most recent message at a given India-time day and hour: { day, slot }.
+function latestMessage(day, hour) {
+  if (hour < SLOT_HOURS[0]) return { day: day - 1, slot: SLOTS - 1 };
+  return { day, slot: SLOT_HOURS.filter(h => h <= hour).length - 1 };
+}
+
+// What a message shows: { phrase, review, talk }.
+// Message number m counts every message since day 0. Review messages are m = 28j
+// (the 8 AM message of every 7th day), so they don't use up a new phrase.
+function pickForMessage(day, slot) {
+  const N = TEACH.length;
+  const m = day * SLOTS + slot;
+  const isReview = day % 7 === 0 && slot === 0;
+  const newIdx = m - Math.ceil(m / 28); // how many new phrases came before this message
+  let phrase;
+  if (isReview) {
+    // Repeat one of the last ~18 new phrases (about the past six days).
+    const j = day / 7;
+    phrase = TEACH[((newIdx - 1 - (j % 18)) % N + N) % N];
+  } else {
+    phrase = TEACH[newIdx % N];
+  }
+  return { phrase, review: isReview, talk: TALK[m % TALK.length] };
+}
+
+if (typeof module !== "undefined") module.exports = { PHRASES, TEACH, TALK, SLOT_HOURS, pickForMessage, latestMessage, todayDayNumber, istHour };

@@ -1,9 +1,8 @@
-// Sends today's Telugu phrase, its mission, and today's headline as a phone notification
-// using ntfy.sh (free, no account). On every 7th day it sends a review of a phrase from the past week.
-// Run by GitHub Actions every morning. Needs the NTFY_TOPIC environment variable.
-// Set DRY_RUN=1 to print the message without sending it.
+// Sends one Telugu phrase as a phone notification using ntfy.sh (free, no account).
+// Four a day: 8 AM, 2 PM, 8 PM and 2 AM India time. GitHub Actions runs this at each time.
+// Needs the NTFY_TOPIC environment variable. Set DRY_RUN=1 to print the message without sending it.
 
-const { pickForDay, todayDayNumber, TALK } = require("./phrases.js");
+const { pickForMessage, todayDayNumber, latestMessage, istHour } = require("./phrases.js");
 let news = [];
 try { news = require("./news.js"); } catch (e) { /* no news file yet: send without a headline */ }
 
@@ -16,20 +15,23 @@ if (!topic && !dryRun) {
   process.exit(1);
 }
 
-const day = todayDayNumber();
-const { phrase: p, review } = pickForDay(day);
+// Which of the four messages this run is (the job runs close to each time).
+const msg = latestMessage(todayDayNumber(), istHour());
+const { phrase: p, review, talk } = pickForMessage(msg.day, msg.slot);
 
-const title = review ? `Review: ${p.roman}` : `Telugu of the day: ${p.roman}`;
-const mission = review
-  ? `From this week. Today's mission: ${p.mission}`
-  : `Today's mission: ${p.mission}`;
-let body = `"${p.roman}" means "${p.en}"\n\n${mission}`;
-
-if (news.length && TALK.length) {
-  const headline = news[day % news.length];
-  const talk = TALK[day % TALK.length];
-  body += `\n\nHeadline: ${headline}\nTalk about it: "${talk.roman}" (${talk.en})`;
+function short(s, n) {
+  return s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, "") + "…";
 }
+
+const title = review ? `Review: ${p.roman}` : `Telugu: ${p.roman}`;
+const lines = [
+  `"${p.roman}" = ${p.en}`,
+  `${review ? "From this week. " : ""}Mission: ${p.mission}`,
+];
+if (news.length) {
+  lines.push("", `News: ${short(news[msg.day % news.length], 80)}`, `Talk: "${talk.roman}" (${talk.en})`);
+}
+const body = lines.join("\n");
 
 if (dryRun) {
   console.log(title + "\n\n" + body);
