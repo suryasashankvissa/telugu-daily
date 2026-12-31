@@ -6,6 +6,9 @@ on:
     - cron: "30 2 * * *"
   workflow_dispatch: {}   # lets you press "Run workflow" to test it
 
+permissions:
+  contents: write   # lets the job save the day's headlines back into the repo
+
 jobs:
   send:
     runs-on: ubuntu-latest
@@ -14,7 +17,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node send_daily.js
+
+      - name: Get today's headlines
+        run: node fetch_news.js
+
+      - name: Save headlines so the web page can show them
+        run: |
+          git config user.name "telugu-daily-bot"
+          git config user.email "telugu-daily-bot@users.noreply.github.com"
+          # If the headline download failed and there is no news.js yet, skip quietly.
+          if [ -f news.js ]; then git add news.js; fi
+          git diff --cached --quiet || git commit -m "Update headlines"
+          git push || true
+
+      - name: Send the notification
+        run: node send_daily.js
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           PAGE_URL: ${{ secrets.PAGE_URL }}
