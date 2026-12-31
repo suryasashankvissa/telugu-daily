@@ -1,15 +1,15 @@
 // Today's headlines. Written automatically each morning by fetch_news.js.
 const NEWS = [
   "Centre Appoints Ex-SC Judge Satish Chandra Sharma As Chairperson Of Delimitation Commission",
-  "UP polls: Are Nishad Party’s seat ambitions driving it to fish in troubled waters?",
-  "What did Sheikh Hasina achieve by a failed attempt to return to Bangladesh?",
-  "'Wants to cause us harm': Maldives President Muizzu takes veiled swipe at a 'neighbour'",
-  "\"Was After Duty Hours\": Mysuru Cop Suspended For Singing Hanuman Song In Uniform",
-  "Hospitals sell Rs 17 paracetamol for Rs 800: Why Tukaram Mundhe's expose is an open secret",
-  "‘A joke’: Congress leaders dismiss Samajwadi Party’s offer of 44 seats for UP polls",
-  "Key points from North Korean leader Kim Jong Un's year-end policy speech",
-  "World in 2026: A year of fire, fury, fall and freeze",
-  "Oil prices dip despite Gulf tanker attacks"
+  "Trade deals bring New Year cheer! Swiss chocolates, Scotch whisky, beer, British cars, wines & more to ge",
+  "New Year celebrations LIVE: India rings in 2027",
+  "Photos: New Year 2027 celebrations around the world",
+  "National Commission for Men Bill proposes legal safeguards, counselling: What it says",
+  "Army Races Against Snow to Rescue Stranded Civilians",
+  "BJP cornered 72% of political donations last year, even as inflows fell by 60%",
+  "Delhi records minimum temperature of 7 degrees Celsius; AQI at 237",
+  "Russia, Ukraine trade accusations of breaking New Year truce as 700 POWs are exchanged",
+  "'Will never surrender and kneel': Cuba sends firm response to US 'empire' after military airstrikes"
 ];
 
 if (typeof module !== "undefined") module.exports = NEWS;
