@@ -8,16 +8,21 @@
 <meta name="theme-color" content="#f5efe6">
 <title>Telugu Daily</title>
 <style>
-  :root { --bg:#f5efe6; --card:#fffdf8; --ink:#2b2118; --muted:#7a6c5d; --accent:#c8553d; --line:#e3d8c7; }
+  :root { --bg:#f5efe6; --card:#fffdf8; --ink:#2b2118; --muted:#7a6c5d; --accent:#c8553d; --line:#e3d8c7; --gold:#f6e3a8; }
   * { box-sizing: border-box; }
   body {
     margin:0; min-height:100vh; background:var(--bg); color:var(--ink);
     font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
     display:flex; flex-direction:column; align-items:center; padding:16px;
   }
-  h1 { font-size:20px; margin:8px 0 4px; font-weight:600; }
-  .sub { color:var(--muted); font-size:14px; margin-bottom:14px; }
-  .filters { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:16px; }
+  h1 { font-size:22px; margin:8px 0 4px; font-weight:700; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:14px; text-align:center; }
+  .news { width:100%; max-width:420px; background:var(--card); border:1px solid var(--line); border-radius:14px;
+          padding:14px 16px; margin-bottom:16px; font-size:14px; line-height:1.45; display:none; }
+  .news .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+  .news .headline { font-weight:600; margin:4px 0 8px; }
+  .news .talk b { color:var(--accent); }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:16px; max-width:420px; }
   .chip {
     border:1px solid var(--line); background:var(--card); color:var(--ink);
     padding:7px 12px; border-radius:999px; font-size:14px; cursor:pointer;
@@ -26,19 +31,21 @@
   .card {
     width:100%; max-width:420px; background:var(--card); border:1px solid var(--line);
     border-radius:18px; padding:28px 22px; text-align:center;
-    box-shadow:0 2px 10px rgba(60,40,20,.06); min-height:300px;
+    box-shadow:0 2px 10px rgba(60,40,20,.06); min-height:280px;
     display:flex; flex-direction:column; justify-content:center; cursor:pointer; user-select:none;
   }
   .cat { color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px; }
-  .te { font-family: "Kohinoor Telugu", "Noto Sans Telugu", "Telugu Sangam MN", "Gautami", sans-serif;
-        font-size:34px; line-height:1.35; margin:6px 0 12px; }
+  .badge { display:inline-block; background:var(--gold); color:#6b4e00; font-size:12px; font-weight:600;
+           padding:3px 10px; border-radius:999px; margin-bottom:10px; }
+  .roman { font-size:30px; line-height:1.3; font-weight:700; color:var(--accent); margin:6px 0 10px; }
   .hint { color:var(--muted); font-size:13px; margin-top:10px; }
-  .reveal { display:none; margin-top:10px; }
+  .reveal { display:none; margin-top:6px; }
   .card.show .reveal { display:block; }
   .card.show .hide-when-shown { display:none; }
-  .roman { font-size:20px; color:var(--accent); font-weight:600; margin-bottom:6px; }
-  .en { font-size:18px; margin-bottom:12px; }
-  .use { font-size:15px; color:var(--muted); line-height:1.4; }
+  .en { font-size:20px; margin-bottom:14px; }
+  .mission { background:#fff3e6; border:1px dashed var(--accent); border-radius:12px; padding:12px 14px;
+             font-size:15px; line-height:1.45; text-align:left; }
+  .mission b { color:var(--accent); }
   .nav { display:flex; gap:12px; margin-top:16px; width:100%; max-width:420px; }
   .nav button {
     flex:1; padding:14px; border-radius:12px; border:none; font-size:16px;
@@ -46,23 +53,29 @@
   }
   .nav button.alt { background:var(--card); color:var(--ink); border:1px solid var(--line); }
   .count { color:var(--muted); font-size:13px; margin-top:12px; }
-  .today { margin-top:20px; font-size:13px; color:var(--muted); }
+  .today { margin-top:20px; font-size:13px; color:var(--muted); text-align:center; max-width:420px; }
 </style>
 </head>
 <body>
   <h1>Telugu Daily</h1>
-  <div class="sub">Tap the card to see the meaning</div>
+  <div class="sub">Tap the card to see the meaning and your mission</div>
+
+  <div class="news" id="news">
+    <div class="label">In the news today</div>
+    <div class="headline" id="headline"></div>
+    <div class="talk" id="talk"></div>
+  </div>
 
   <div class="filters" id="filters"></div>
 
   <div class="card" id="card">
     <div class="cat" id="cat"></div>
-    <div class="te" id="te"></div>
+    <div><span class="badge" id="badge" style="display:none">Today's phrase</span></div>
+    <div class="roman" id="roman"></div>
     <div class="hint hide-when-shown">tap to reveal</div>
     <div class="reveal">
-      <div class="roman" id="roman"></div>
       <div class="en" id="en"></div>
-      <div class="use" id="use"></div>
+      <div class="mission"><b>Your mission:</b> <span id="mission"></span></div>
     </div>
   </div>
 
@@ -74,38 +87,46 @@
   <div class="today">Tip: add this page to your phone's home screen (Share &rarr; Add to Home Screen).</div>
 
 <script src="phrases.js"></script>
+<script src="news.js"></script>
 <script>
 let all = [];
 let list = [];
 let idx = 0;
-let activeCat = "All";
+let todayPhrase = null;
+let todayIsReview = false;
 
 const $ = id => document.getElementById(id);
-
-function todayIndex(n) {
-  // Same rule as send_daily.js: India date, so the phone and the notification match
-  const ymd = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-  const [y, m, d] = ymd.split("-").map(Number);
-  const dayNumber = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
-  return dayNumber % n;
-}
 
 function render() {
   const p = list[idx];
   $("card").classList.remove("show");
   $("cat").textContent = p.cat;
-  $("te").textContent = p.te;
+  $("badge").style.display = p === todayPhrase ? "inline-block" : "none";
+  $("badge").textContent = todayIsReview ? "Review from this week" : "Today's phrase";
   $("roman").textContent = p.roman;
   $("en").textContent = p.en;
-  $("use").textContent = p.use;
+  $("mission").textContent = p.mission;
   $("count").textContent = (idx + 1) + " of " + list.length;
 }
 
-function setCategory(cat) {
-  activeCat = cat;
-  list = cat === "All" ? all.slice() : all.filter(p => p.cat === cat);
+// The last seven days' phrases, oldest first, without repeats.
+function lastSevenDays() {
+  const today = todayDayNumber();
+  const seen = new Set();
+  const out = [];
+  for (let d = today - 6; d <= today; d++) {
+    const p = pickForDay(d).phrase;
+    if (!seen.has(p.roman)) { seen.add(p.roman); out.push(p); }
+  }
+  return out;
+}
+
+function setFilter(key) {
+  if (key === "All") list = all.slice();
+  else if (key === "Last 7 days") list = lastSevenDays();
+  else list = all.filter(p => p.cat === key);
   idx = 0;
-  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.cat === cat));
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.cat === key));
   render();
 }
 
@@ -126,30 +147,47 @@ $("card").addEventListener("touchend", e => {
   startX = null;
 });
 
-// PHRASES comes from phrases.js (loaded above). A plain script tag works even
-// when this page is opened by double-clicking, unlike fetch().
+// PHRASES, TALK, pickForDay and todayDayNumber come from phrases.js; NEWS from news.js.
+// Plain script tags work even when this page is opened by double-clicking.
 (function start() {
   if (typeof PHRASES === "undefined") {
-    $("te").textContent = "Could not find phrases.js. Keep it in the same folder as index.html.";
+    $("roman").textContent = "Could not find phrases.js. Keep it in the same folder as index.html.";
     return;
   }
   all = PHRASES;
-  const cats = ["All", ...new Set(all.map(p => p.cat))];
+
+  const day = todayDayNumber();
+  const today = pickForDay(day);
+  todayPhrase = today.phrase;
+  todayIsReview = today.review;
+
+  const cats = ["All", "Last 7 days", ...new Set(all.map(p => p.cat))];
   const f = $("filters");
   cats.forEach(c => {
     const b = document.createElement("button");
     b.className = "chip";
     b.dataset.cat = c;
     b.textContent = c;
-    b.addEventListener("click", () => setCategory(c));
+    b.addEventListener("click", () => setFilter(c));
     f.appendChild(b);
   });
-  setCategory("All");
-  idx = todayIndex(list.length);
+  setFilter("All");
+  idx = Math.max(0, list.indexOf(todayPhrase));
   render();
-})();
 
-if ("serviceWorker" in navigator) { /* no offline cache needed */ }
+  // Today's headline with a phrase to talk about it (same pick as the notification).
+  if (typeof NEWS !== "undefined" && NEWS.length && TALK.length) {
+    const talk = TALK[day % TALK.length];
+    $("headline").textContent = NEWS[day % NEWS.length];
+    const t = $("talk");
+    t.textContent = "Talk about it: ";
+    const b = document.createElement("b");
+    b.textContent = "\u201C" + talk.roman + "\u201D";
+    t.appendChild(b);
+    t.appendChild(document.createTextNode(" (" + talk.en + ")"));
+    $("news").style.display = "block";
+  }
+})();
 </script>
 </body>
 </html>

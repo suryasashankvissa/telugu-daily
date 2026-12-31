@@ -1,8 +1,11 @@
-// Sends today's Telugu phrase as a phone notification using ntfy.sh (free, no account).
+// Sends today's Telugu phrase, its mission, and today's headline as a phone notification
+// using ntfy.sh (free, no account). On every 7th day it sends a review of a phrase from the past week.
 // Run by GitHub Actions every morning. Needs the NTFY_TOPIC environment variable.
 // Set DRY_RUN=1 to print the message without sending it.
 
-const phrases = require("./phrases.js");
+const { pickForDay, todayDayNumber, TALK } = require("./phrases.js");
+let news = [];
+try { news = require("./news.js"); } catch (e) { /* no news file yet: send without a headline */ }
 
 const topic = process.env.NTFY_TOPIC;
 const pageUrl = process.env.PAGE_URL || "";
@@ -13,15 +16,20 @@ if (!topic && !dryRun) {
   process.exit(1);
 }
 
-// Pick one phrase per day, using India time so the day changes at the right moment.
-// The web page uses the same rule, so the phone opens on the same phrase.
-const ymd = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); // "YYYY-MM-DD"
-const [y, m, d] = ymd.split("-").map(Number);
-const dayNumber = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
-const p = phrases[dayNumber % phrases.length];
+const day = todayDayNumber();
+const { phrase: p, review } = pickForDay(day);
 
-const title = "Telugu phrase of the day";
-const body = `${p.te}\n${p.roman} = ${p.en}\n${p.use}`;
+const title = review ? `Review: ${p.roman}` : `Telugu of the day: ${p.roman}`;
+const mission = review
+  ? `From this week. Today's mission: ${p.mission}`
+  : `Today's mission: ${p.mission}`;
+let body = `"${p.roman}" means "${p.en}"\n\n${mission}`;
+
+if (news.length && TALK.length) {
+  const headline = news[day % news.length];
+  const talk = TALK[day % TALK.length];
+  body += `\n\nHeadline: ${headline}\nTalk about it: "${talk.roman}" (${talk.en})`;
+}
 
 if (dryRun) {
   console.log(title + "\n\n" + body);
@@ -29,6 +37,7 @@ if (dryRun) {
 }
 
 async function main() {
+  // HTTP headers can only hold plain characters; the body can hold anything.
   const headers = { Title: title, Tags: "speech_balloon" };
   if (pageUrl) headers.Click = pageUrl;
 
@@ -41,7 +50,7 @@ async function main() {
     console.error("Failed to send: HTTP " + res.status);
     process.exit(1);
   }
-  console.log("Sent: " + p.roman + " (" + p.en + ")");
+  console.log("Sent: " + p.roman + " (" + p.en + ")" + (review ? " [review]" : ""));
 }
 
 main().catch(err => {
