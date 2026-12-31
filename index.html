@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Telugu">
+<meta name="theme-color" content="#f5efe6">
+<title>Telugu Daily</title>
+<style>
+  :root { --bg:#f5efe6; --card:#fffdf8; --ink:#2b2118; --muted:#7a6c5d; --accent:#c8553d; --line:#e3d8c7; }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; min-height:100vh; background:var(--bg); color:var(--ink);
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    display:flex; flex-direction:column; align-items:center; padding:16px;
+  }
+  h1 { font-size:20px; margin:8px 0 4px; font-weight:600; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:14px; }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:16px; }
+  .chip {
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    padding:7px 12px; border-radius:999px; font-size:14px; cursor:pointer;
+  }
+  .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .card {
+    width:100%; max-width:420px; background:var(--card); border:1px solid var(--line);
+    border-radius:18px; padding:28px 22px; text-align:center;
+    box-shadow:0 2px 10px rgba(60,40,20,.06); min-height:300px;
+    display:flex; flex-direction:column; justify-content:center; cursor:pointer; user-select:none;
+  }
+  .cat { color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px; }
+  .te { font-family: "Kohinoor Telugu", "Noto Sans Telugu", "Telugu Sangam MN", "Gautami", sans-serif;
+        font-size:34px; line-height:1.35; margin:6px 0 12px; }
+  .hint { color:var(--muted); font-size:13px; margin-top:10px; }
+  .reveal { display:none; margin-top:10px; }
+  .card.show .reveal { display:block; }
+  .card.show .hide-when-shown { display:none; }
+  .roman { font-size:20px; color:var(--accent); font-weight:600; margin-bottom:6px; }
+  .en { font-size:18px; margin-bottom:12px; }
+  .use { font-size:15px; color:var(--muted); line-height:1.4; }
+  .nav { display:flex; gap:12px; margin-top:16px; width:100%; max-width:420px; }
+  .nav button {
+    flex:1; padding:14px; border-radius:12px; border:none; font-size:16px;
+    background:var(--ink); color:#fff; cursor:pointer;
+  }
+  .nav button.alt { background:var(--card); color:var(--ink); border:1px solid var(--line); }
+  .count { color:var(--muted); font-size:13px; margin-top:12px; }
+  .today { margin-top:20px; font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+  <h1>Telugu Daily</h1>
+  <div class="sub">Tap the card to see the meaning</div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="card" id="card">
+    <div class="cat" id="cat"></div>
+    <div class="te" id="te"></div>
+    <div class="hint hide-when-shown">tap to reveal</div>
+    <div class="reveal">
+      <div class="roman" id="roman"></div>
+      <div class="en" id="en"></div>
+      <div class="use" id="use"></div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="alt" id="prev">&larr; Prev</button>
+    <button id="next">Next &rarr;</button>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="today">Tip: add this page to your phone's home screen (Share &rarr; Add to Home Screen).</div>
+
+<script src="phrases.js"></script>
+<script>
+let all = [];
+let list = [];
+let idx = 0;
+let activeCat = "All";
+
+const $ = id => document.getElementById(id);
+
+function todayIndex(n) {
+  // Same rule as send_daily.js: India date, so the phone and the notification match
+  const ymd = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const [y, m, d] = ymd.split("-").map(Number);
+  const dayNumber = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+  return dayNumber % n;
+}
+
+function render() {
+  const p = list[idx];
+  $("card").classList.remove("show");
+  $("cat").textContent = p.cat;
+  $("te").textContent = p.te;
+  $("roman").textContent = p.roman;
+  $("en").textContent = p.en;
+  $("use").textContent = p.use;
+  $("count").textContent = (idx + 1) + " of " + list.length;
+}
+
+function setCategory(cat) {
+  activeCat = cat;
+  list = cat === "All" ? all.slice() : all.filter(p => p.cat === cat);
+  idx = 0;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.cat === cat));
+  render();
+}
+
+function next() { idx = (idx + 1) % list.length; render(); }
+function prev() { idx = (idx - 1 + list.length) % list.length; render(); }
+
+$("card").addEventListener("click", () => $("card").classList.toggle("show"));
+$("next").addEventListener("click", next);
+$("prev").addEventListener("click", prev);
+
+// Swipe support
+let startX = null;
+$("card").addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, {passive:true});
+$("card").addEventListener("touchend", e => {
+  if (startX === null) return;
+  const dx = e.changedTouches[0].clientX - startX;
+  if (Math.abs(dx) > 50) { dx < 0 ? next() : prev(); }
+  startX = null;
+});
+
+// PHRASES comes from phrases.js (loaded above). A plain script tag works even
+// when this page is opened by double-clicking, unlike fetch().
+(function start() {
+  if (typeof PHRASES === "undefined") {
+    $("te").textContent = "Could not find phrases.js. Keep it in the same folder as index.html.";
+    return;
+  }
+  all = PHRASES;
+  const cats = ["All", ...new Set(all.map(p => p.cat))];
+  const f = $("filters");
+  cats.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.dataset.cat = c;
+    b.textContent = c;
+    b.addEventListener("click", () => setCategory(c));
+    f.appendChild(b);
+  });
+  setCategory("All");
+  idx = todayIndex(list.length);
+  render();
+})();
+
+if ("serviceWorker" in navigator) { /* no offline cache needed */ }
+</script>
+</body>
+</html>
