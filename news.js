@@ -1,15 +1,15 @@
 // Today's headlines. Written automatically each morning by fetch_news.js.
 const NEWS = [
-  "China's nuclear stockpile stalls in 600s, Pentagon questions 2030 target",
-  "Happy New Year 2027 Wishes, Images, Status, Messages, Live Updates: India ushers in 2027 in style",
-  "14-yr-old Gujarat boy was given chemo. Then his ‘bone cancer diagnosis’ turned out to be false",
-  "Fake ATS, ED sleuths keep 90-year-old under digital arrest, siphon off Rs 6 cr",
-  "China vows countermeasures over US law banning Chinese cars",
-  "World welcomes 2027 with fireworks and hopes for peace",
-  "Trump Raises Tariffs On Canadian Cars To 35%, Mark Carney Vows To Retaliate",
-  "GIFT Nifty down 150 pts, Sensex, Nifty may open on a weak note; Brent crude surges 7%, Wall Street slides",
-  "Modi’s first term saw lowest average growth since 1999, new government data show",
-  "Nifty at 30,000, Sensex at 1 lakh: D-Street sets sights on new highs in 2027"
+  "Ties with India will be reset this year, says Bangladesh PM in New Year wish to PM Modi",
+  "Rahul Gandhi’s tough line on allies raises Ekla Chalo question but the party’s poll performance calls for caution",
+  "\"Not In People's Interest\": Ex-Maldives President Slams Muizzu's India Remarks",
+  "SP offers to field candidates on Congress tickets for Yogi, Rahul turfs in Uttar Pradesh",
+  "\"Congress only safe, secure party\": Estranged wife of Mohd Shami-Hasin Jahan ready to take him on in UP polls",
+  "BJP donations drop by 60%, yet 18 times more than Cong",
+  "'If SP wins in Uttar Pradesh': Akhilesh Yadav promises Rs 40,000 for women, jobs and free healthcare",
+  "NEET-PG 2026 cut-off reduced by 10 percentile across all categories",
+  "Cuba relying on China to develop drones, US intel assessment claims",
+  "Trump's blunt New Year message: Buckle up, 2027 offers no breather"
 ];
 
 if (typeof module !== "undefined") module.exports = NEWS;
