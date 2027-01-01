@@ -17,7 +17,9 @@ if (!topic && !dryRun) {
 
 // Which of the four messages this run is (the job runs close to each time).
 const msg = latestMessage(todayDayNumber(), istHour());
-const { phrase: p, review, quiz, talk } = pickForMessage(msg.day, msg.slot);
+// MODE=quiz (from the manual "Run workflow" button) sends a quiz now, whatever the time.
+const forceQuiz = process.env.MODE === "quiz";
+const { phrase: p, review, quiz, talk } = pickForMessage(msg.day, forceQuiz ? 2 : msg.slot);
 
 function short(s, n) {
   return s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, "") + "…";
