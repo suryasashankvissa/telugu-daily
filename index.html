@@ -31,6 +31,12 @@
   .reveal { display:none; margin-top:14px; }
   .card.show .reveal { display:block; }
   .card.show .hint { visibility:hidden; }
+  .card.quizhide .roman { visibility:hidden; }
+  .card.quizhide .reveal { display:block; }
+  .card.quizhide .mission, .card.quizhide .lesson { display:none; }
+  .card.quizhide .hint { visibility:hidden; }
+  .quizbtn { display:none; margin:10px 0 0; background:none; border:1px solid var(--accent); color:var(--accent); border-radius:999px; padding:8px 16px; font:inherit; font-size:14px; cursor:pointer; }
+  .card.quizhide .quizbtn { display:inline-block; }
   .en { font-size:19px; color:var(--ink); }
   .mission { font-size:15px; color:var(--muted); line-height:1.5; margin-top:14px; }
   .mission b { font-weight:600; color:var(--ink); }
@@ -66,6 +72,7 @@
   <div class="card" id="card">
     <div class="badge" id="badge">Review</div>
     <div class="roman" id="roman"></div>
+    <button class="quizbtn" id="quizbtn" type="button">Show the Telugu</button>
     <div class="hint">tap to see meaning</div>
     <div class="reveal">
       <div class="en" id="en"></div>
@@ -94,7 +101,8 @@
 let all = [];
 let list = [];
 let idx = 0;
-let latest = null; // { phrase, review, talk } for the most recent message
+let latest = null; // { phrase, review, quiz, talk } for the most recent message
+let quizMode = false; // opened from a 2 PM quiz notification: hide the Telugu until she taps
 
 const $ = id => document.getElementById(id);
 
@@ -106,9 +114,11 @@ function render() {
   const p = list[idx];
   $("card").classList.remove("show");
   const isLatest = latest && p === latest.phrase;
-  $("badge").textContent = latest && latest.review && isLatest ? "Review" : "Today";
-  $("badge").style.visibility = isLatest ? "visible" : "hidden";
+  const inQuiz = quizMode === p.roman;
+  $("badge").textContent = inQuiz ? "Quiz" : latest && isLatest && latest.review ? "Review" : "Today";
+  $("badge").style.visibility = inQuiz || isLatest ? "visible" : "hidden";
   $("roman").textContent = p.roman;
+  $("card").classList.toggle("quizhide", quizMode === p.roman);
   $("en").textContent = p.en;
   $("mission").textContent = p.mission;
   renderLesson(p);
@@ -163,11 +173,17 @@ function setFilter(cat) {
 function next() { idx = (idx + 1) % list.length; render(); }
 function prev() { idx = (idx - 1 + list.length) % list.length; render(); }
 
-$("card").addEventListener("click", () => $("card").classList.toggle("show"));
+$("card").addEventListener("click", () => { if (!quizMode) $("card").classList.toggle("show"); });
 $("hibtn").addEventListener("click", e => {
   e.stopPropagation(); // don't close the card
   const on = $("hi").classList.toggle("on");
   $("hibtn").textContent = on ? "hide हिंदी" : "हिंदी में";
+});
+$("quizbtn").addEventListener("click", e => {
+  e.stopPropagation(); // keep the card from toggling
+  quizMode = false;
+  $("card").classList.remove("quizhide");
+  $("card").classList.add("show"); // now show the full card, with meaning and mission
 });
 $("next").addEventListener("click", next);
 $("prev").addEventListener("click", prev);
@@ -205,6 +221,13 @@ $("card").addEventListener("touchend", e => {
 
   setFilter("All");
   idx = Math.max(0, list.indexOf(latest.phrase));
+  // A 2 PM quiz notification opens the page with ?quiz=<phrase>. Show the English, hide the Telugu.
+  const q = new URLSearchParams(location.search).get("quiz");
+  const qp = q && all.find(p => p.roman === q);
+  if (qp) {
+    quizMode = qp.roman;
+    idx = Math.max(0, list.indexOf(qp));
+  }
   render();
 
   // Today's headline, with the talk phrase for the latest message (same as the notification).

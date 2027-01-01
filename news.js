@@ -1,15 +1,15 @@
 // Today's headlines. Written automatically each morning by fetch_news.js.
 const NEWS = [
-  "Seat-Sharing row: 40 of 44 seats offered to Congress by SP are BJP bastions, clouding its prospects",
-  "Youth protest in Prayagraj continues, demand for TGT-PGT re-exam grows louder",
-  "Justice Sharma takes charge of Delimitation Commission; Congress calls exercise ‘pre-cooked’",
-  "Trade deals bring New Year cheer! Swiss chocolates, Scotch whisky, beer, British cars, wines & more to ge",
-  "New Year celebrations LIVE: India rings in 2027",
-  "National Commission for Men Bill proposes legal safeguards, counselling: What it says",
-  "Trump's Proposed 50% Tariffs Threaten North America's Auto Industry",
-  "Our Favorite Foreign Policy Charts and Maps of 2026",
-  "Oil and copper jump as Trump imposes tariffs, US stocks pull back",
-  "Modi’s first term saw lowest average growth since 1999, new government data show"
+  "Centre Appoints Ex-SC Judge Satish Chandra Sharma As Chairperson Of Delimitation Commission",
+  "UP polls: Are Nishad Party’s seat ambitions driving it to fish in troubled waters?",
+  "What did Sheikh Hasina achieve by a failed attempt to return to Bangladesh?",
+  "'Wants to cause us harm': Maldives President Muizzu takes veiled swipe at a 'neighbour'",
+  "\"Was After Duty Hours\": Mysuru Cop Suspended For Singing Hanuman Song In Uniform",
+  "Hospitals sell Rs 17 paracetamol for Rs 800: Why Tukaram Mundhe's expose is an open secret",
+  "‘A joke’: Congress leaders dismiss Samajwadi Party’s offer of 44 seats for UP polls",
+  "Key points from North Korean leader Kim Jong Un's year-end policy speech",
+  "World in 2026: A year of fire, fury, fall and freeze",
+  "Oil prices dip despite Gulf tanker attacks"
 ];
 
 if (typeof module !== "undefined") module.exports = NEWS;

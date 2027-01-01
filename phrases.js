@@ -546,7 +546,7 @@ const PHRASES = [
   { cat: "Health", roman: "Naaku vaanthi vastondi", en: "I feel like vomiting", mission: "Tell your husband 'Naaku vaanthi vastondi' at the first sign of travel sickness and ask him to open the window." },
   { cat: "Cooking", roman: "Ee roju em vanta?", en: "What's cooking today?", mission: "Ask your husband, 'Ee roju em vanta?' and let him choose the menu." },
   { cat: "Shopping and money", roman: "Iravai rupayalu chaalu", en: "Twenty rupees is enough", mission: "Tell the vendor how much you want to spend: iravai rupayalu only." },
-  { cat: "Home and family", roman: "Intlo evaru levu", en: "There is no one at home", mission: "Tell a caller or delivery person that no one is in right now." },
+  { cat: "Home and family", roman: "Intlo evaru leru", en: "There is no one at home", mission: "Tell a caller or delivery person that no one is in right now." },
   { cat: "Travel", roman: "Train late ga vastundi", en: "The train is coming late", mission: "Tell your husband this when you read about a delayed train." },
   { cat: "Asking", roman: "Ekkadiki veltunnav?", en: "Where are you going?", mission: "Ask your husband this as he puts on his shoes." },
   { cat: "Time and plans", roman: "Plan maarchaam", en: "We changed the plan", mission: "Tell a friend you are changing the plan for the evening." },
@@ -1358,7 +1358,6 @@ const PHRASES = [
   { cat: "Clothes and looks", roman: "Ee bottu chaala andanga undi", en: "This bindi is very pretty", mission: "Tell a friend her bindi looks pretty, then ask where she bought it." },
   { cat: "Self-care", roman: "Thala massage cheyyava?", en: "Shall I massage your head?", mission: "Offer a head massage to your husband after a hard day." },
   { cat: "Eating out", roman: "Ee roju treat naadi", en: "Today's treat is mine", mission: "Treat a friend or your husband and say this." },
-  { cat: "Repairs and orders", roman: "Intlo evaru ledu", en: "There's no one at home", mission: "Tell a delivery person on the phone that nobody is home right now." },
   { cat: "Phone and internet", roman: "Phone charge ayipoyindi", en: "The phone's charge is over", mission: "Say it when the battery dies." },
   { cat: "Verb forms", roman: "Nenu teesukunnaanu", en: "I took it", mission: "Say you took your keys." },
   { cat: "Temple and puja", roman: "Mokku theerchukunnaanu", en: "I fulfilled my vow", mission: "Tell a friend about a vow you have offered." },
@@ -1570,6 +1569,7 @@ const PHRASES = [
 // Teaching phrases are everything except "News talk" (those pair with the day's headline).
 // Four messages a day, at 2 AM, 8 AM, 2 PM and 8 PM India time. Each message has a new phrase.
 // On every 7th day, the 8 AM message is a review of a phrase from the past week.
+// The 2 PM message is a quiz on yesterday's 8 PM phrase.
 const TEACH = PHRASES.filter(p => p.cat !== "News talk");
 const TALK = PHRASES.filter(p => p.cat === "News talk");
 const SLOT_HOURS = [2, 8, 14, 20]; // India-time hours of the four messages
@@ -1592,24 +1592,42 @@ function latestMessage(day, hour) {
   return { day, slot: SLOT_HOURS.filter(h => h <= hour).length - 1 };
 }
 
-// What a message shows: { phrase, review, talk }.
-// Message number m counts every message since day 0. Review messages are the 8 AM
-// message (slot 1) of every 7th day, so they don't use up a new phrase.
+// What a message shows: { phrase, review, quiz, talk }.
+// Each day has four messages:
+//   2 AM, 8 AM, 8 PM: new phrases (the 8 AM message is a review on every 7th day, which uses no new phrase)
+//   2 PM: a quiz on yesterday's 8 PM phrase, about 18 hours after she saw it. It uses no new phrase.
+const QUIZ_SLOT = 2;
+
+function isReviewMessage(day, slot) { return day % 7 === 0 && slot === 1; }
+
+// The new phrase shown at a given message. Only valid for slots that show new phrases.
+function newPhraseAt(day, slot) {
+  const N = TEACH.length;
+  // new phrases used before this day: 3 per day, minus one per review day (days 0, 7, 14, ...)
+  let n = 3 * day - Math.ceil(day / 7);
+  for (let s = 0; s < slot; s++) {
+    if (s === QUIZ_SLOT || isReviewMessage(day, s)) continue;
+    n++;
+  }
+  return ((n % N) + N) % N;
+}
+
 function pickForMessage(day, slot) {
   const N = TEACH.length;
   const m = day * SLOTS + slot;
-  const isReview = day % 7 === 0 && slot === 1;
-  // how many new phrases came before this message (reviews are at m = 28j + 1)
-  const newIdx = m - Math.ceil(Math.max(m - 1, 0) / 28);
-  let phrase;
-  if (isReview) {
+  const talk = TALK[((m % TALK.length) + TALK.length) % TALK.length];
+
+  if (slot === QUIZ_SLOT) {
+    // Yesterday's 8 PM phrase (slot 3 is never a review, so it is always a new phrase).
+    return { phrase: TEACH[newPhraseAt(day - 1, SLOTS - 1)], review: false, quiz: true, talk };
+  }
+  if (isReviewMessage(day, slot)) {
     // Repeat one of the last ~18 new phrases (about the past six days).
     const j = day / 7;
-    phrase = TEACH[((newIdx - 1 - (j % 18)) % N + N) % N];
-  } else {
-    phrase = TEACH[newIdx % N];
+    const n = newPhraseAt(day, slot);
+    return { phrase: TEACH[((n - 1 - (j % 18)) % N + N) % N], review: true, quiz: false, talk };
   }
-  return { phrase, review: isReview, talk: TALK[m % TALK.length] };
+  return { phrase: TEACH[newPhraseAt(day, slot)], review: false, quiz: false, talk };
 }
 
 if (typeof module !== "undefined") module.exports = { PHRASES, TEACH, TALK, SLOT_HOURS, pickForMessage, latestMessage, todayDayNumber, istHour };

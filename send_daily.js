@@ -1,5 +1,5 @@
 // Sends one Telugu phrase as a phone notification using ntfy.sh (free, no account).
-// Four a day: 8 AM, 2 PM, 8 PM and 2 AM India time. GitHub Actions runs this at each time.
+// Four a day: 8 AM, 2 PM, 8 PM and 2 AM India time. The 2 PM message is a quiz on yesterday's 8 PM phrase. GitHub Actions runs this at each time.
 // Needs the NTFY_TOPIC environment variable. Set DRY_RUN=1 to print the message without sending it.
 
 const { pickForMessage, todayDayNumber, latestMessage, istHour } = require("./phrases.js");
@@ -17,21 +17,30 @@ if (!topic && !dryRun) {
 
 // Which of the four messages this run is (the job runs close to each time).
 const msg = latestMessage(todayDayNumber(), istHour());
-const { phrase: p, review, talk } = pickForMessage(msg.day, msg.slot);
+const { phrase: p, review, quiz, talk } = pickForMessage(msg.day, msg.slot);
 
 function short(s, n) {
   return s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, "") + "…";
 }
 
-const title = review ? `Review: ${p.roman}` : `Telugu: ${p.roman}`;
-const lines = [
-  `"${p.roman}" = ${p.en}`,
-  `${review ? "From this week. " : ""}Mission: ${p.mission}`,
-];
-if (news.length) {
-  lines.push("", `News: ${short(news[msg.day % news.length], 80)}`, `Talk: "${talk.roman}" (${talk.en})`);
+// Quiz (2 PM): shows the English only. Tapping opens the page with the Telugu hidden until she checks.
+let title, body, click;
+if (quiz) {
+  title = "Quiz: say it in Telugu";
+  body = `How do you say "${p.en}"?\nThink first, then tap to check.`;
+  click = pageUrl ? `${pageUrl}?quiz=${encodeURIComponent(p.roman)}` : "";
+} else {
+  title = review ? `Review: ${p.roman}` : `Telugu: ${p.roman}`;
+  const lines = [
+    `"${p.roman}" = ${p.en}`,
+    `${review ? "From this week. " : ""}Mission: ${p.mission}`,
+  ];
+  if (news.length) {
+    lines.push("", `News: ${short(news[msg.day % news.length], 80)}`, `Talk: "${talk.roman}" (${talk.en})`);
+  }
+  body = lines.join("\n");
+  click = pageUrl;
 }
-const body = lines.join("\n");
 
 if (dryRun) {
   console.log(title + "\n\n" + body);
@@ -41,7 +50,7 @@ if (dryRun) {
 async function main() {
   // HTTP headers can only hold plain characters; the body can hold anything.
   const headers = { Title: title, Tags: "speech_balloon" };
-  if (pageUrl) headers.Click = pageUrl;
+  if (click) headers.Click = click;
 
   const res = await fetch(`https://ntfy.sh/${topic}`, {
     method: "POST",
@@ -52,7 +61,7 @@ async function main() {
     console.error("Failed to send: HTTP " + res.status);
     process.exit(1);
   }
-  console.log("Sent: " + p.roman + " (" + p.en + ")" + (review ? " [review]" : ""));
+  console.log("Sent: " + p.roman + " (" + p.en + ")" + (quiz ? " [quiz]" : review ? " [review]" : ""));
 }
 
 main().catch(err => {

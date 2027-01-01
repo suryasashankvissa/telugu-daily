@@ -1561,9 +1561,9 @@ add("Ee roju em vanta?", [["Ee roju","today"],["em","what"],["vanta","cooking, d
 add("Iravai rupayalu chaalu", [["Iravai","twenty"],["rupaya","rupee"],["lu","plural"],["chaalu","enough"]],
   "'Chaalu' = enough. 'Amount + chaalu' means that amount is enough.",
   "'बीस रुपये काफ़ी हैं' — 'chaalu' = बस/काफ़ी।");
-add("Intlo evaru levu", [["Int","house"],["lo","in"],["evaru","anyone"],["levu","are not"]],
-  "'levu' is the plural of 'ledu': it means 'are not'. 'Evaru' + 'levu' = no one is there, and 'evaru ledu' also works.",
-  "'levu' = नहीं हैं (बहुवचन), 'ledu' का बहुवचन। 'evaru levu' = कोई नहीं है।");
+add("Intlo evaru leru", [["Intlo","at home"],["evaru","anyone"],["leru","are not there"]],
+  "For people, the plural is 'leru', not 'levu'. 'Levu' is for things ('neellu levu'). 'Evaru leru' = no one is there.",
+  "लोगों के लिए बहुवचन 'leru' है ('levu' नहीं)। 'evaru leru' = कोई नहीं है।");
 add("Train late ga vastundi", [["Train","train"],["late","late"],["ga","-ly"],["vastundi","comes / is coming"]],
   "English words take '-ga' too: 'late ga', 'fast ga', 'slow ga'. 'Vastundi' is used for what is coming or will come.",
   "अंग्रेज़ी शब्दों में भी '-ga' लगता है: 'late ga', 'fast ga' = देर से, तेज़ी से। 'vastundi' = आती है/आ रही है।");
@@ -3997,9 +3997,6 @@ add("Thala massage cheyyava?", [["Thala","head"],["massage","massage"],["cheyyav
 add("Ee roju treat naadi", [["Ee roju","today"],["treat","treat"],["naadi","mine"]],
   "'Naadi' = mine. 'Needi' = yours. A neat way to claim or offer.",
   "'naadi' = मेरा। 'needi' = तेरा।");
-add("Intlo evaru ledu", [["Intlo","at home"],["evaru","anyone"],["ledu","is not"]],
-  "'Evaru ledu' = no one is there. 'Evaru' = who or anyone. Works for 'intlo evaru ledu'.",
-  "'घर में कोई नहीं है' — 'evaru ledu' = कोई नहीं।");
 add("Phone charge ayipoyindi", [["Phone","phone"],["charge","charge"],["ayipo","finish"],["yindi","it did"]],
   "'Ayipoyindi' = got finished. Same as 'pani ayipoyindi'.",
   "'ayipoyindi' = ख़त्म हो गया। चार्ज ख़त्म हो गया।");
